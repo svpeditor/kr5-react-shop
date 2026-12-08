@@ -2,6 +2,7 @@ import { Alert, Box, Button, Chip, CircularProgress, Paper, Stack, Typography } 
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getProductById } from '../api/productsApi';
+import FavoriteButton from '../components/FavoriteButton';
 import { useShop } from '../hooks/useShop';
 import { getCategoryTitle } from '../utils/productUtils';
 
@@ -130,13 +131,14 @@ function ProductPage() {
           <Typography variant="h4" component="h2">
             {product.title}
           </Typography>
-          <Stack direction="row" spacing={1}>
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
             <Chip label={getCategoryTitle(product.category)} />
             <Chip
               label={product.isAvailable ? 'Есть места' : 'Набор закрыт'}
               color={product.isAvailable ? 'success' : 'default'}
               variant="outlined"
             />
+            <FavoriteButton product={product} />
           </Stack>
           <Typography>{product.description}</Typography>
           <Typography variant="h6">

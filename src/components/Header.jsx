@@ -1,3 +1,4 @@
+import FavoriteIcon from '@mui/icons-material/Favorite';
 import SailingIcon from '@mui/icons-material/Sailing';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import {
@@ -14,7 +15,7 @@ import { getCartCount } from '../utils/cartUtils';
 
 function Header() {
   const { pathname } = useLocation();
-  const { cartItems } = useShop();
+  const { cartItems, favoriteIds } = useShop();
   const cartCount = getCartCount(cartItems);
 
   function getButtonVariant(path) {
@@ -45,6 +46,18 @@ function Header() {
         </Button>
         <Button component={NavLink} to="/order" variant={getButtonVariant('/order')}>
           Заявка
+        </Button>
+        <Button
+          component={NavLink}
+          to="/favorites"
+          variant={getButtonVariant('/favorites')}
+          startIcon={
+            <Badge badgeContent={favoriteIds.length} color="secondary">
+              <FavoriteIcon />
+            </Badge>
+          }
+        >
+          Избранное
         </Button>
         <Button
           component={NavLink}
