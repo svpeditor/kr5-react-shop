@@ -51,6 +51,26 @@
 - `ProductList` - список курсов.
 - `ProductCard` - карточка одного курса.
 
+## Практическая работа №21
+
+Тема: «React: эффекты, controlled-поля формы, базовая валидация и сохранение состояния в localStorage».
+
+Выполнено:
+
+- создан компонент `FormField`;
+- создана страница `OrderPage`;
+- создан файл `src/utils/formValidation.js`;
+- controlled-форма заявки, данные хранятся в состоянии `formData`;
+- один обработчик изменения для всех полей;
+- базовая валидация формы, ошибки выводятся на странице;
+- `alert()` не используется;
+- черновик формы сохраняется в `localStorage` и восстанавливается;
+- кнопка очистки черновика;
+- счётчик добавленных курсов сохраняется в `localStorage`;
+- `useEffect` используется для синхронизации с `localStorage`.
+
+Ошибки формы считаются обычной функцией `validateOrderForm` из `formData`, эффект для этого не нужен.
+
 ## Структура проекта
 
 ```text
@@ -60,14 +80,17 @@ kr5-react-shop/
 ├── src/
 │   ├── components/
 │   │   ├── CatalogControls.jsx
+│   │   ├── FormField.jsx
 │   │   ├── Header.jsx
 │   │   ├── ProductCard.jsx
 │   │   └── ProductList.jsx
 │   ├── data/
 │   │   └── products.js
 │   ├── pages/
-│   │   └── CatalogPage.jsx
+│   │   ├── CatalogPage.jsx
+│   │   └── OrderPage.jsx
 │   ├── utils/
+│   │   ├── formValidation.js
 │   │   └── productUtils.js
 │   ├── App.jsx
 │   ├── App.css
