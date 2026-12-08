@@ -2,6 +2,7 @@ import { Alert, Box, Button, Chip, CircularProgress, Paper, Stack, Typography } 
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getProductById } from '../api/productsApi';
+import { useShop } from '../hooks/useShop';
 import { getCategoryTitle } from '../utils/productUtils';
 
 function ProductPage() {
@@ -10,6 +11,7 @@ function ProductPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
+  const { cartItems, addToCart } = useShop();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -97,6 +99,8 @@ function ProductPage() {
     );
   }
 
+  const isInCart = cartItems.some((item) => item.id === product.id);
+
   return (
     <main className="app-main">
       <Button component={Link} to="/catalog" sx={{ mb: 2 }}>
@@ -147,9 +151,23 @@ function ProductPage() {
           <Typography>
             <strong>Группа:</strong> {product.group}
           </Typography>
-          <Button component={Link} to="/order" variant="contained">
-            Оставить заявку
-          </Button>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+            <Button
+              variant="contained"
+              disabled={!product.isAvailable}
+              onClick={() => addToCart(product)}
+            >
+              {product.isAvailable ? 'Записаться' : 'Набор закрыт'}
+            </Button>
+            <Button component={Link} to="/order" variant="outlined">
+              Оставить заявку
+            </Button>
+          </Stack>
+          {isInCart && (
+            <Alert severity="success">
+              Курс в «Мои записи». <Link to="/cart">Перейти к записям</Link>
+            </Alert>
+          )}
         </Stack>
       </Paper>
     </main>

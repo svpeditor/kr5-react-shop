@@ -9,9 +9,13 @@ import {
   Typography
 } from '@mui/material';
 import { NavLink, useLocation } from 'react-router-dom';
+import { useShop } from '../hooks/useShop';
+import { getCartCount } from '../utils/cartUtils';
 
 function Header() {
   const { pathname } = useLocation();
+  const { cartItems } = useShop();
+  const cartCount = getCartCount(cartItems);
 
   function getButtonVariant(path) {
     const isActive = path === '/' ? pathname === '/' : pathname.startsWith(path);
@@ -19,7 +23,7 @@ function Header() {
   }
 
   return (
-    <AppBar position="static" color="default" elevation={0} sx={{ borderBottom: '1px solid #d0d5dd' }}>
+    <AppBar position="static" color="default" elevation={0} sx={{ borderBottom: 1, borderColor: 'divider' }}>
       <Toolbar sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', py: 1 }}>
         <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
           <SailingIcon color="primary" />
@@ -47,7 +51,7 @@ function Header() {
           to="/cart"
           variant={getButtonVariant('/cart')}
           startIcon={
-            <Badge badgeContent={0} color="secondary">
+            <Badge badgeContent={cartCount} color="secondary">
               <ShoppingCartIcon />
             </Badge>
           }
