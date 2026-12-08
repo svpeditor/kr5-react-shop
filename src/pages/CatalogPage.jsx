@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react';
+import { getProducts } from '../api/productsApi';
 import CatalogControls from '../components/CatalogControls';
 import ProductList from '../components/ProductList';
-import { products } from '../data/products';
 import { getPreparedProducts } from '../utils/productUtils';
 
 const ADDED_COUNT_STORAGE_KEY = 'kr5-react-shop-added-count';
 
 function CatalogPage() {
+  const [products, setProducts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [sortType, setSortType] = useState('default');
@@ -24,6 +29,37 @@ function CatalogPage() {
     localStorage.setItem(ADDED_COUNT_STORAGE_KEY, String(addedCount));
   }, [addedCount]);
 
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadProducts() {
+      try {
+        setIsLoading(true);
+        setError('');
+
+        const loadedProducts = await getProducts({
+          signal: controller.signal
+        });
+
+        setProducts(loadedProducts);
+      } catch (err) {
+        if (err.name === 'AbortError') {
+          return;
+        }
+
+        setError(err.message || 'Не удалось загрузить курсы.');
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    loadProducts();
+
+    return () => {
+      controller.abort();
+    };
+  }, [reloadKey]);
+
   const visibleProducts = getPreparedProducts(
     products,
     searchQuery,
@@ -34,6 +70,10 @@ function CatalogPage() {
   function handleAddToCart(product) {
     console.log(`Курс добавлен: ${product.title}`);
     setAddedCount((prevCount) => prevCount + 1);
+  }
+
+  function handleRetry() {
+    setReloadKey((prevKey) => prevKey + 1);
   }
 
   return (
@@ -58,10 +98,25 @@ function CatalogPage() {
           onSortChange={setSortType}
         />
 
-        <ProductList
-          products={visibleProducts}
-          onAddToCart={handleAddToCart}
-        />
+        {isLoading && (
+          <p className="status-message">Загрузка курсов...</p>
+        )}
+
+        {!isLoading && error && (
+          <div className="status-message status-message--error">
+            <p>{error}</p>
+            <button className="button-link" type="button" onClick={handleRetry}>
+              Попробовать снова
+            </button>
+          </div>
+        )}
+
+        {!isLoading && !error && (
+          <ProductList
+            products={visibleProducts}
+            onAddToCart={handleAddToCart}
+          />
+        )}
       </section>
     </main>
   );

@@ -104,21 +104,48 @@
 
 Для переходов внутри приложения используются `Link` и `NavLink`, а не тег `a`, поэтому страница не перезагружается.
 
+## Практическая работа №23
+
+Тема: «Извлечение данных из API и их обработка - получение данных из API + отображение списка/деталей».
+
+Выполнено:
+
+- создан файл `public/products.json`, данные курсов перенесены туда из `src/data/products.js` (старый файл удалён);
+- создан файл `src/api/productsApi.js`;
+- функции `requestJson`, `getProducts`, `getProductById`;
+- каталог и страница курса получают данные через API-слой;
+- состояния загрузки и ошибки;
+- кнопка повторной загрузки (`reloadKey`);
+- `AbortController` отменяет запрос, если пользователь ушёл со страницы.
+
+## Источник данных
+
+Сейчас данные берутся из mock-файла `public/products.json`. Потом его можно заменить на backend API:
+
+```text
+GET /api/products
+GET /api/products/:id
+```
+
+- `getProducts()` - загрузка списка курсов.
+- `getProductById(productId)` - загрузка одного курса по id.
+
 ## Структура проекта
 
 ```text
 kr5-react-shop/
 ├── public/
-│   └── images/
+│   ├── images/
+│   └── products.json
 ├── src/
+│   ├── api/
+│   │   └── productsApi.js
 │   ├── components/
 │   │   ├── CatalogControls.jsx
 │   │   ├── FormField.jsx
 │   │   ├── Header.jsx
 │   │   ├── ProductCard.jsx
 │   │   └── ProductList.jsx
-│   ├── data/
-│   │   └── products.js
 │   ├── pages/
 │   │   ├── CartPage.jsx
 │   │   ├── CatalogPage.jsx

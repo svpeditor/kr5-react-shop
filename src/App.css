@@ -355,6 +355,29 @@
   color: #0057b8;
 }
 
+.status-message {
+  margin: 0;
+  padding: 16px;
+  background-color: #ffffff;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+}
+
+.status-message--error {
+  color: #991b1b;
+  background-color: #fef2f2;
+  border-color: #fecaca;
+}
+
+.status-message--error p {
+  margin: 0 0 12px;
+}
+
+button.button-link {
+  font: inherit;
+  cursor: pointer;
+}
+
 @media (max-width: 768px) {
   .product-details {
     grid-template-columns: 1fr;
