@@ -1,4 +1,6 @@
+import DarkModeIcon from '@mui/icons-material/DarkMode';
 import FavoriteIcon from '@mui/icons-material/Favorite';
+import LightModeIcon from '@mui/icons-material/LightMode';
 import SailingIcon from '@mui/icons-material/Sailing';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import {
@@ -6,17 +8,22 @@ import {
   Badge,
   Box,
   Button,
+  IconButton,
   Toolbar,
+  Tooltip,
   Typography
 } from '@mui/material';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useShop } from '../hooks/useShop';
+import { useThemeMode } from '../hooks/useThemeMode';
 import { getCartCount } from '../utils/cartUtils';
 
 function Header() {
   const { pathname } = useLocation();
   const { cartItems, favoriteIds } = useShop();
   const cartCount = getCartCount(cartItems);
+  const { mode, toggleMode } = useThemeMode();
+  const themeLabel = mode === 'light' ? 'Включить тёмную тему' : 'Включить светлую тему';
 
   function getButtonVariant(path) {
     const isActive = path === '/' ? pathname === '/' : pathname.startsWith(path);
@@ -71,6 +78,11 @@ function Header() {
         >
           Мои записи
         </Button>
+        <Tooltip title={themeLabel}>
+          <IconButton aria-label={themeLabel} onClick={toggleMode}>
+            {mode === 'light' ? <DarkModeIcon /> : <LightModeIcon />}
+          </IconButton>
+        </Tooltip>
       </Toolbar>
     </AppBar>
   );
