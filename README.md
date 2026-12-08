@@ -186,7 +186,7 @@ Material UI отвечает только за внешний вид. Логик
 | 8 | Заглушки карточек (`Skeleton`) во время загрузки | `components/ProductListSkeleton.jsx` | включить в DevTools медленную сеть и открыть каталог |
 | 9 | Заявка: курсы из корзины со скидкой, согласие на обработку данных, имитация отправки с индикатором, номер заявки, история «Мои заявки» | `pages/OrderPage.jsx`, `api/ordersApi.js`, `components/OrderSummary.jsx`, `components/OrdersHistory.jsx` | добавить курс, заполнить форму, отправить |
 | 10 | Тёмная тема с переключателем в шапке, по умолчанию берётся тема системы | `context/ThemeModeProvider.jsx`, `theme/muiTheme.js` | нажать на луну в шапке |
-| 11 | Публикация на GitHub Pages: `base` в Vite, `basename` у роутера, `404.html` для прямых ссылок | `vite.config.js`, `main.jsx`, `api/productsApi.js` | открыть сайт и сразу адрес `/kr5-react-shop/catalog/3` |
+| 11 | Публикация на GitHub Pages: `base` в Vite, `basename` у роутера, копии `index.html` для всех маршрутов (прямые ссылки открываются с кодом 200), `404.html` для неизвестных адресов | `vite.config.js`, `main.jsx`, `api/productsApi.js` | открыть сразу адрес `/kr5-react-shop/catalog/3` |
 
 Общие данные (корзина, избранное, промокод) хранятся в контексте `ShopContext`. Компоненты получают их через хук `useShop`, поэтому не нужно передавать корзину через props по всему дереву.
 
