@@ -5,8 +5,41 @@ const categoryTitles = {
   regatta: 'Регаты'
 };
 
+export const sortOptions = [
+  { value: 'default', title: 'По умолчанию' },
+  { value: 'price-asc', title: 'Сначала дешевле' },
+  { value: 'price-desc', title: 'Сначала дороже' },
+  { value: 'rating-desc', title: 'По рейтингу' },
+  { value: 'title-asc', title: 'По названию А-Я' }
+];
+
 export function getCategoryTitle(category) {
   return categoryTitles[category] || category;
+}
+
+export function getCategoryList() {
+  return Object.keys(categoryTitles);
+}
+
+export function isKnownCategory(category) {
+  return category === 'all' || category in categoryTitles;
+}
+
+export function isKnownSortType(sortType) {
+  return sortOptions.some((option) => option.value === sortType);
+}
+
+// возвращает товары одной страницы и общее число страниц
+export function getPage(products, page, pageSize) {
+  const pageCount = Math.max(Math.ceil(products.length / pageSize), 1);
+  const safePage = Math.min(Math.max(page, 1), pageCount);
+  const start = (safePage - 1) * pageSize;
+
+  return {
+    pageCount,
+    page: safePage,
+    items: products.slice(start, start + pageSize)
+  };
 }
 
 export function searchProducts(products, query) {
@@ -38,6 +71,10 @@ export function sortProducts(products, sortType) {
 
   if (sortType === 'price-desc') {
     return productsCopy.sort((a, b) => b.price - a.price);
+  }
+
+  if (sortType === 'rating-desc') {
+    return productsCopy.sort((a, b) => b.rating - a.rating);
   }
 
   if (sortType === 'title-asc') {

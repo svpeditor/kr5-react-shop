@@ -6,6 +6,7 @@ import {
   Select,
   TextField
 } from '@mui/material';
+import { getCategoryList, getCategoryTitle, sortOptions } from '../utils/productUtils';
 
 function CatalogControls({
   searchQuery,
@@ -46,10 +47,11 @@ function CatalogControls({
           onChange={(event) => onCategoryChange(event.target.value)}
         >
           <MenuItem value="all">Все категории</MenuItem>
-          <MenuItem value="beginner">Для новичков</MenuItem>
-          <MenuItem value="skipper">Шкиперам</MenuItem>
-          <MenuItem value="kids">Детям</MenuItem>
-          <MenuItem value="regatta">Регаты</MenuItem>
+          {getCategoryList().map((category) => (
+            <MenuItem key={category} value={category}>
+              {getCategoryTitle(category)}
+            </MenuItem>
+          ))}
         </Select>
       </FormControl>
 
@@ -62,10 +64,11 @@ function CatalogControls({
           value={sortType}
           onChange={(event) => onSortChange(event.target.value)}
         >
-          <MenuItem value="default">По умолчанию</MenuItem>
-          <MenuItem value="price-asc">Сначала дешевле</MenuItem>
-          <MenuItem value="price-desc">Сначала дороже</MenuItem>
-          <MenuItem value="title-asc">По названию А-Я</MenuItem>
+          {sortOptions.map((option) => (
+            <MenuItem key={option.value} value={option.value}>
+              {option.title}
+            </MenuItem>
+          ))}
         </Select>
       </FormControl>
     </Paper>
