@@ -1,4 +1,5 @@
 import {
+  Box,
   Button,
   Card,
   CardActions,
@@ -9,6 +10,7 @@ import {
   Typography
 } from '@mui/material';
 import { Link } from 'react-router-dom';
+import FavoriteButton from './FavoriteButton';
 import { getCategoryTitle } from '../utils/productUtils';
 
 function ProductCard({ product, onAddToCart }) {
@@ -26,7 +28,7 @@ function ProductCard({ product, onAddToCart }) {
       )}
 
       <CardContent sx={{ flexGrow: 1 }}>
-        <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
+        <Stack direction="row" spacing={1} sx={{ mb: 1, alignItems: 'center' }}>
           <Chip label={getCategoryTitle(product.category)} size="small" />
           <Chip
             label={product.isAvailable ? 'Есть места' : 'Набор закрыт'}
@@ -34,6 +36,8 @@ function ProductCard({ product, onAddToCart }) {
             color={product.isAvailable ? 'success' : 'default'}
             variant="outlined"
           />
+          <Box sx={{ flexGrow: 1 }} />
+          <FavoriteButton product={product} />
         </Stack>
 
         <Typography variant="h6" component="h3" gutterBottom>
