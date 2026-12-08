@@ -1,46 +1,67 @@
+import {
+  Button,
+  Card,
+  CardActions,
+  CardContent,
+  CardMedia,
+  Chip,
+  Stack,
+  Typography
+} from '@mui/material';
 import { Link } from 'react-router-dom';
+import { getCategoryTitle } from '../utils/productUtils';
 
 function ProductCard({ product, onAddToCart }) {
   const formattedPrice = `${product.price.toLocaleString('ru-RU')} руб.`;
 
   return (
-    <article className="product-card">
+    <Card variant="outlined" sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       {product.image && (
-        <img
-          className="product-card__image"
-          src={product.image}
+        <CardMedia
+          component="img"
+          image={product.image}
           alt={product.title}
+          sx={{ aspectRatio: '4 / 3' }}
         />
       )}
 
-      <div className="product-card__body">
-        <h3 className="product-card__title">
-          <Link to={`/catalog/${product.id}`}>
-            {product.title}
-          </Link>
-        </h3>
-        <p className="product-card__description">{product.description}</p>
-        <p className="product-card__price">{formattedPrice}</p>
-        <p className="product-card__rating">Рейтинг: {product.rating}</p>
-        <p className="product-card__status">
-          {product.isAvailable ? 'Есть места' : 'Набор закрыт'}
-        </p>
+      <CardContent sx={{ flexGrow: 1 }}>
+        <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
+          <Chip label={getCategoryTitle(product.category)} size="small" />
+          <Chip
+            label={product.isAvailable ? 'Есть места' : 'Набор закрыт'}
+            size="small"
+            color={product.isAvailable ? 'success' : 'default'}
+            variant="outlined"
+          />
+        </Stack>
 
-        <div className="product-card__actions">
-          <Link className="product-card__link" to={`/catalog/${product.id}`}>
-            Подробнее
-          </Link>
-          <button
-            className="product-card__button"
-            type="button"
-            disabled={!product.isAvailable}
-            onClick={() => onAddToCart(product)}
-          >
-            {product.isAvailable ? 'Записаться' : 'Недоступно'}
-          </button>
-        </div>
-      </div>
-    </article>
+        <Typography variant="h6" component="h3" gutterBottom>
+          {product.title}
+        </Typography>
+        <Typography variant="body2" color="text.secondary" gutterBottom>
+          {product.description}
+        </Typography>
+        <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+          {formattedPrice}
+        </Typography>
+        <Typography variant="body2">Рейтинг: {product.rating}</Typography>
+      </CardContent>
+
+      <CardActions sx={{ px: 2, pb: 2, justifyContent: 'space-between' }}>
+        <Button component={Link} to={`/catalog/${product.id}`} size="small">
+          Подробнее
+        </Button>
+        <Button
+          variant="contained"
+          size="small"
+          disabled={!product.isAvailable}
+          onClick={() => onAddToCart(product)}
+        >
+          {product.isAvailable ? 'Записаться' : 'Недоступно'}
+        </Button>
+      </CardActions>
+    </Card>
   );
 }
 

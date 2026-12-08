@@ -1,3 +1,4 @@
+import { Alert, Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { getProducts } from '../api/productsApi';
 import CatalogControls from '../components/CatalogControls';
@@ -78,16 +79,18 @@ function CatalogPage() {
 
   return (
     <main className="app-main">
-      <section className="catalog-page">
-        <div className="catalog-page__header">
-          <h2>Курсы и занятия</h2>
-          <p>
+      <Stack spacing={3}>
+        <Box>
+          <Typography variant="h4" component="h2" gutterBottom>
+            Курсы и занятия
+          </Typography>
+          <Typography>
             Найдено курсов: <strong>{visibleProducts.length}</strong>
-          </p>
-          <p>
+          </Typography>
+          <Typography>
             Добавлено курсов: <strong>{addedCount}</strong>
-          </p>
-        </div>
+          </Typography>
+        </Box>
 
         <CatalogControls
           searchQuery={searchQuery}
@@ -99,16 +102,23 @@ function CatalogPage() {
         />
 
         {isLoading && (
-          <p className="status-message">Загрузка курсов...</p>
+          <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+            <CircularProgress size={28} />
+            <Typography>Загрузка курсов...</Typography>
+          </Stack>
         )}
 
         {!isLoading && error && (
-          <div className="status-message status-message--error">
-            <p>{error}</p>
-            <button className="button-link" type="button" onClick={handleRetry}>
-              Попробовать снова
-            </button>
-          </div>
+          <Alert
+            severity="error"
+            action={
+              <Button color="inherit" size="small" onClick={handleRetry}>
+                Попробовать снова
+              </Button>
+            }
+          >
+            {error}
+          </Alert>
         )}
 
         {!isLoading && !error && (
@@ -117,7 +127,7 @@ function CatalogPage() {
             onAddToCart={handleAddToCart}
           />
         )}
-      </section>
+      </Stack>
     </main>
   );
 }

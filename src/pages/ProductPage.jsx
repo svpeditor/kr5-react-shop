@@ -1,3 +1,4 @@
+import { Alert, Box, Button, Chip, CircularProgress, Paper, Stack, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getProductById } from '../api/productsApi';
@@ -48,9 +49,10 @@ function ProductPage() {
   if (isLoading) {
     return (
       <main className="app-main">
-        <section className="product-page">
-          <p className="status-message">Загрузка курса...</p>
-        </section>
+        <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+          <CircularProgress size={28} />
+          <Typography>Загрузка курса...</Typography>
+        </Stack>
       </main>
     );
   }
@@ -58,13 +60,19 @@ function ProductPage() {
   if (error) {
     return (
       <main className="app-main">
-        <section className="product-page">
-          <h2>Не удалось загрузить курс</h2>
-          <p className="status-message status-message--error">{error}</p>
-          <button className="button-link" type="button" onClick={handleRetry}>
-            Попробовать снова
-          </button>
-        </section>
+        <Typography variant="h5" component="h2" gutterBottom>
+          Не удалось загрузить курс
+        </Typography>
+        <Alert
+          severity="error"
+          action={
+            <Button color="inherit" size="small" onClick={handleRetry}>
+              Попробовать снова
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
       </main>
     );
   }
@@ -72,62 +80,78 @@ function ProductPage() {
   if (!product) {
     return (
       <main className="app-main">
-        <section className="product-page">
-          <h2>Товар не найден</h2>
-          <p>
-            Такого курса нет. Проверьте адрес страницы или вернитесь в каталог.
-          </p>
-          <Link className="button-link" to="/catalog">
-            Вернуться в каталог
-          </Link>
-        </section>
+        <Paper variant="outlined" sx={{ p: 3 }}>
+          <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
+            <Typography variant="h5" component="h2">
+              Товар не найден
+            </Typography>
+            <Typography>
+              Такого курса нет. Проверьте адрес страницы или вернитесь в каталог.
+            </Typography>
+            <Button component={Link} to="/catalog" variant="contained">
+              Вернуться в каталог
+            </Button>
+          </Stack>
+        </Paper>
       </main>
     );
   }
 
   return (
     <main className="app-main">
-      <section className="product-page">
-        <Link className="back-link" to="/catalog">
-          ← Назад в каталог
-        </Link>
+      <Button component={Link} to="/catalog" sx={{ mb: 2 }}>
+        ← Назад в каталог
+      </Button>
 
-        <article className="product-details">
-          {product.image && (
-            <img
-              className="product-details__image"
-              src={product.image}
-              alt={product.title}
+      <Paper
+        component="article"
+        variant="outlined"
+        sx={{
+          p: { xs: 2, md: 3 },
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+          gap: 3
+        }}
+      >
+        {product.image && (
+          <Box
+            component="img"
+            src={product.image}
+            alt={product.title}
+            sx={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 1 }}
+          />
+        )}
+
+        <Stack spacing={1.5} sx={{ alignItems: 'flex-start' }}>
+          <Typography variant="h4" component="h2">
+            {product.title}
+          </Typography>
+          <Stack direction="row" spacing={1}>
+            <Chip label={getCategoryTitle(product.category)} />
+            <Chip
+              label={product.isAvailable ? 'Есть места' : 'Набор закрыт'}
+              color={product.isAvailable ? 'success' : 'default'}
+              variant="outlined"
             />
-          )}
-
-          <div className="product-details__content">
-            <h2>{product.title}</h2>
-            <p>{product.description}</p>
-            <p>
-              <strong>Категория:</strong> {getCategoryTitle(product.category)}
-            </p>
-            <p>
-              <strong>Цена:</strong> {product.price.toLocaleString('ru-RU')} руб.
-            </p>
-            <p>
-              <strong>Рейтинг:</strong> {product.rating}
-            </p>
-            <p>
-              <strong>Длительность:</strong> {product.duration}
-            </p>
-            <p>
-              <strong>Группа:</strong> {product.group}
-            </p>
-            <p>
-              <strong>Статус:</strong> {product.isAvailable ? 'Есть места' : 'Набор закрыт'}
-            </p>
-            <Link className="button-link" to="/order">
-              Оставить заявку
-            </Link>
-          </div>
-        </article>
-      </section>
+          </Stack>
+          <Typography>{product.description}</Typography>
+          <Typography variant="h6">
+            {product.price.toLocaleString('ru-RU')} руб.
+          </Typography>
+          <Typography>
+            <strong>Рейтинг:</strong> {product.rating}
+          </Typography>
+          <Typography>
+            <strong>Длительность:</strong> {product.duration}
+          </Typography>
+          <Typography>
+            <strong>Группа:</strong> {product.group}
+          </Typography>
+          <Button component={Link} to="/order" variant="contained">
+            Оставить заявку
+          </Button>
+        </Stack>
+      </Paper>
     </main>
   );
 }
