@@ -22,9 +22,8 @@ import {
 } from '../utils/cartUtils';
 
 function CartPage() {
-  const { cartItems, changeQuantity, removeFromCart, clearCart } = useShop();
-  const [promoInput, setPromoInput] = useState('');
-  const [promoCode, setPromoCode] = useState('');
+  const { cartItems, changeQuantity, removeFromCart, clearCart, promoCode, setPromoCode } = useShop();
+  const [promoInput, setPromoInput] = useState(promoCode);
   const [promoMessage, setPromoMessage] = useState(null);
 
   const total = getCartTotal(cartItems);

@@ -24,6 +24,7 @@ function readList(key) {
 export function ShopProvider({ children }) {
   const [cartItems, setCartItems] = useState(() => readList(CART_STORAGE_KEY));
   const [favoriteIds, setFavoriteIds] = useState(() => readList(FAVORITES_STORAGE_KEY));
+  const [promoCode, setPromoCode] = useState('');
 
   useEffect(() => {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
@@ -78,6 +79,7 @@ export function ShopProvider({ children }) {
 
   function clearCart() {
     setCartItems([]);
+    setPromoCode('');
   }
 
   function toggleFavorite(productId) {
@@ -91,6 +93,8 @@ export function ShopProvider({ children }) {
   const value = {
     cartItems,
     favoriteIds,
+    promoCode,
+    setPromoCode,
     addToCart,
     changeQuantity,
     removeFromCart,

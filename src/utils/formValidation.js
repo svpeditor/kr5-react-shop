@@ -26,5 +26,9 @@ export function validateOrderForm(formData) {
     errors.comment = 'Комментарий должен содержать не менее 10 символов или быть пустым.';
   }
 
+  if (!formData.consent) {
+    errors.consent = 'Нужно согласие на обработку персональных данных.';
+  }
+
   return errors;
 }

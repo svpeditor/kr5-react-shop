@@ -1,78 +1,130 @@
-import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
+import {
+  Alert,
+  Box,
+  Button,
+  Checkbox,
+  CircularProgress,
+  FormControlLabel,
+  FormHelperText,
+  Paper,
+  Stack,
+  Typography
+} from '@mui/material';
 import { useEffect, useState } from 'react';
+import { sendOrder } from '../api/ordersApi';
 import FormField from '../components/FormField';
+import OrderSummary from '../components/OrderSummary';
+import OrdersHistory from '../components/OrdersHistory';
+import { useShop } from '../hooks/useShop';
+import { getCartTotal, getDiscount } from '../utils/cartUtils';
 import { validateOrderForm } from '../utils/formValidation';
 
 const ORDER_DRAFT_STORAGE_KEY = 'kr5-react-shop-order-draft';
+const ORDERS_STORAGE_KEY = 'kr5-react-shop-orders';
 
 const initialFormData = {
   name: '',
   email: '',
   phone: '',
-  comment: ''
+  comment: '',
+  consent: false
 };
 
+// черновик читается сразу при создании состояния, поэтому он не теряется в StrictMode
+function readDraft() {
+  const savedDraft = localStorage.getItem(ORDER_DRAFT_STORAGE_KEY);
+
+  if (!savedDraft) {
+    return initialFormData;
+  }
+
+  try {
+    return { ...initialFormData, ...JSON.parse(savedDraft) };
+  } catch {
+    localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY);
+    return initialFormData;
+  }
+}
+
+function readOrders() {
+  try {
+    const savedOrders = JSON.parse(localStorage.getItem(ORDERS_STORAGE_KEY));
+    return Array.isArray(savedOrders) ? savedOrders : [];
+  } catch {
+    return [];
+  }
+}
+
 function OrderPage() {
-  const [formData, setFormData] = useState(initialFormData);
+  const { cartItems, promoCode, clearCart } = useShop();
+  const [formData, setFormData] = useState(readDraft);
+  const [orders, setOrders] = useState(readOrders);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [formMessage, setFormMessage] = useState('');
+  const [isSending, setIsSending] = useState(false);
+  const [formMessage, setFormMessage] = useState(null);
 
   const errors = validateOrderForm(formData);
   const isFormValid = Object.keys(errors).length === 0;
-
-  useEffect(() => {
-    const savedDraft = localStorage.getItem(ORDER_DRAFT_STORAGE_KEY);
-
-    if (!savedDraft) {
-      return;
-    }
-
-    try {
-      const parsedDraft = JSON.parse(savedDraft);
-
-      setFormData({
-        ...initialFormData,
-        ...parsedDraft
-      });
-    } catch {
-      localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY);
-    }
-  }, []);
+  const total = getCartTotal(cartItems);
+  const discount = getDiscount(total, promoCode);
 
   useEffect(() => {
     localStorage.setItem(ORDER_DRAFT_STORAGE_KEY, JSON.stringify(formData));
   }, [formData]);
 
+  useEffect(() => {
+    localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(orders));
+  }, [orders]);
+
   function handleFieldChange(event) {
-    const { name, value } = event.target;
+    const { name, value, type, checked } = event.target;
 
     setFormData((prevFormData) => ({
       ...prevFormData,
-      [name]: value
+      [name]: type === 'checkbox' ? checked : value
     }));
 
-    setFormMessage('');
+    setFormMessage(null);
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     setIsSubmitted(true);
 
     if (!isFormValid) {
-      setFormMessage('Проверьте поля формы.');
+      setFormMessage({ type: 'error', text: 'Проверьте поля формы.' });
       return;
     }
 
-    console.table(formData);
-    setFormMessage('Заявка подготовлена. Данные выведены в консоль.');
-    localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY);
+    setIsSending(true);
+
+    const order = await sendOrder({
+      customer: {
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
+        comment: formData.comment.trim()
+      },
+      items: cartItems,
+      promoCode,
+      total: total - discount
+    });
+
+    setOrders((prevOrders) => [order, ...prevOrders]);
+    setFormMessage({
+      type: 'success',
+      text: `Заявка № ${order.number} отправлена. Мы перезвоним в течение дня.`
+    });
     setFormData(initialFormData);
     setIsSubmitted(false);
+    setIsSending(false);
+    clearCart();
+    localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY);
   }
 
   function handleReset() {
     setFormData(initialFormData);
-    setFormMessage('');
+    setFormMessage(null);
     setIsSubmitted(false);
     localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY);
   }
@@ -86,6 +138,10 @@ function OrderPage() {
         <Typography color="text.secondary" sx={{ mb: 3 }}>
           Заполните форму. Данные сохраняются как черновик в браузере.
         </Typography>
+
+        <Box sx={{ mb: 3 }}>
+          <OrderSummary items={cartItems} total={total} discount={discount} />
+        </Box>
 
         <Box component="form" onSubmit={handleSubmit} noValidate>
           <Stack spacing={1}>
@@ -128,23 +184,46 @@ function OrderPage() {
               as="textarea"
             />
 
+            <Box>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    name="consent"
+                    checked={formData.consent}
+                    onChange={handleFieldChange}
+                  />
+                }
+                label="Согласен на обработку персональных данных"
+              />
+              <FormHelperText error={isSubmitted && Boolean(errors.consent)}>
+                {isSubmitted && errors.consent ? errors.consent : ' '}
+              </FormHelperText>
+            </Box>
+
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-              <Button type="submit" variant="contained">
-                Отправить заявку
+              <Button
+                type="submit"
+                variant="contained"
+                disabled={isSending}
+                startIcon={isSending ? <CircularProgress size={18} color="inherit" /> : null}
+              >
+                {isSending ? 'Отправляем...' : 'Отправить заявку'}
               </Button>
-              <Button type="button" variant="outlined" onClick={handleReset}>
+              <Button type="button" variant="outlined" onClick={handleReset} disabled={isSending}>
                 Очистить черновик
               </Button>
             </Stack>
 
             {formMessage && (
-              <Alert severity={isSubmitted ? 'error' : 'success'} aria-live="polite" sx={{ mt: 2 }}>
-                {formMessage}
+              <Alert severity={formMessage.type} aria-live="polite" sx={{ mt: 2 }}>
+                {formMessage.text}
               </Alert>
             )}
           </Stack>
         </Box>
       </Paper>
+
+      <OrdersHistory orders={orders} />
     </main>
   );
 }
