@@ -1,3 +1,14 @@
+const categoryTitles = {
+  beginner: 'Для новичков',
+  skipper: 'Шкиперам',
+  kids: 'Детям',
+  regatta: 'Регаты'
+};
+
+export function getCategoryTitle(category) {
+  return categoryTitles[category] || category;
+}
+
 export function searchProducts(products, query) {
   const normalizedQuery = query.trim().toLowerCase();
 
