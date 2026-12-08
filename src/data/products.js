@@ -1,0 +1,122 @@
+export const products = [
+  {
+    id: 1,
+    title: 'Азы парусного спорта',
+    category: 'beginner',
+    price: 12900,
+    rating: 4.7,
+    isAvailable: true,
+    image: '/images/small-sloop.jpg',
+    description: 'Устройство яхты, повороты, работа с парусами и безопасность на воде. Практика на учебной яхте.',
+    duration: '4 занятия по 4 часа',
+    group: 'До 6 человек'
+  },
+  {
+    id: 2,
+    title: 'Интенсив на выходные',
+    category: 'beginner',
+    price: 8500,
+    rating: 4.6,
+    isAvailable: true,
+    image: '/images/bow-view.jpg',
+    description: 'Два дня на воде: основы управления и первый самостоятельный выход вместе с инструктором.',
+    duration: '2 дня по 6 часов',
+    group: 'До 6 человек'
+  },
+  {
+    id: 3,
+    title: 'Занятие на лодке Лазер',
+    category: 'beginner',
+    price: 3200,
+    rating: 4.5,
+    isAvailable: true,
+    image: '/images/laser.jpg',
+    description: 'Одно занятие с инструктором на одиночной спортивной лодке. Подходит, чтобы попробовать.',
+    duration: '1 занятие, 2 часа',
+    group: 'Индивидуально'
+  },
+  {
+    id: 4,
+    title: 'Шкипер-прибрежник',
+    category: 'skipper',
+    price: 36000,
+    rating: 4.9,
+    isAvailable: true,
+    image: '/images/cruiser-a.jpg',
+    description: 'Управление яхтой в прибрежной зоне, расчёт курса, швартовка. В конце теоретический и практический экзамен.',
+    duration: '8 занятий и экзамен',
+    group: 'До 5 человек'
+  },
+  {
+    id: 5,
+    title: 'Навигация и работа с картой',
+    category: 'skipper',
+    price: 14500,
+    rating: 4.4,
+    isAvailable: false,
+    image: '/images/cruiser-c.jpg',
+    description: 'Прокладка курса, ориентиры, огни и знаки на воде. Для тех, кто уже ходит на яхте.',
+    duration: '3 занятия по 3 часа',
+    group: 'До 6 человек'
+  },
+  {
+    id: 6,
+    title: 'Швартовка и управление под мотором',
+    category: 'skipper',
+    price: 9800,
+    rating: 4.6,
+    isAvailable: true,
+    image: '/images/cruiser-b.jpg',
+    description: 'Подход к причалу, стоянка в тесноте, работа с мотором и кранцами.',
+    duration: '2 занятия по 3 часа',
+    group: 'До 4 человек'
+  },
+  {
+    id: 7,
+    title: 'Детская группа 7-10 лет',
+    category: 'kids',
+    price: 9500,
+    rating: 4.8,
+    isAvailable: true,
+    image: '/images/optimist-beach.jpg',
+    description: 'Занятия на детских лодках Оптимист в спасательных жилетах. В группе до 8 детей, рядом катер инструктора.',
+    duration: '8 занятий по 2 часа',
+    group: 'До 8 детей'
+  },
+  {
+    id: 8,
+    title: 'Юный капитан 11-14 лет',
+    category: 'kids',
+    price: 11000,
+    rating: 4.7,
+    isAvailable: true,
+    image: '/images/optimist-group.jpg',
+    description: 'Дети учатся управлять лодкой сами, ходят короткие маршруты и участвуют в клубных гонках.',
+    duration: '10 занятий по 3 часа',
+    group: 'До 8 детей'
+  },
+  {
+    id: 9,
+    title: 'Подготовка к клубной регате',
+    category: 'regatta',
+    price: 15000,
+    rating: 4.7,
+    isAvailable: true,
+    image: '/images/regatta-fd.jpg',
+    description: 'Старт, повороты, тактика на дистанции. В конце участие в клубной регате.',
+    duration: '6 занятий по 4 часа',
+    group: 'До 6 человек'
+  },
+  {
+    id: 10,
+    title: 'Тактика гонки и работа экипажа',
+    category: 'regatta',
+    price: 17500,
+    rating: 4.5,
+    isAvailable: false,
+    image: '/images/racer-red.jpg',
+    description: 'Работа экипажа на гоночной яхте со спинакером, распределение ролей, разбор стартов.',
+    duration: '5 занятий по 4 часа',
+    group: 'Экипаж из 5-6 человек'
+  }
+];
