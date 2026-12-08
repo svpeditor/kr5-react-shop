@@ -1,11 +1,20 @@
-import { Alert, Box, Button, CircularProgress, Snackbar, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, Pagination, Snackbar, Stack, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { getProducts } from '../api/productsApi';
 import CatalogControls from '../components/CatalogControls';
 import ProductList from '../components/ProductList';
+import ProductListSkeleton from '../components/ProductListSkeleton';
 import { useShop } from '../hooks/useShop';
 import { getCartCount } from '../utils/cartUtils';
-import { getPreparedProducts } from '../utils/productUtils';
+import {
+  getPage,
+  getPreparedProducts,
+  isKnownCategory,
+  isKnownSortType
+} from '../utils/productUtils';
+
+const PAGE_SIZE = 6;
 
 function CatalogPage() {
   const [products, setProducts] = useState([]);
@@ -13,9 +22,14 @@ function CatalogPage() {
   const [error, setError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [sortType, setSortType] = useState('default');
+  // поиск, категория, сортировка и страница хранятся в адресе: /catalog?category=kids&page=2
+  const [searchParams, setSearchParams] = useSearchParams();
+  const searchQuery = searchParams.get('q') || '';
+  const categoryParam = searchParams.get('category') || 'all';
+  const selectedCategory = isKnownCategory(categoryParam) ? categoryParam : 'all';
+  const sortParam = searchParams.get('sort') || 'default';
+  const sortType = isKnownSortType(sortParam) ? sortParam : 'default';
+  const pageParam = Number(searchParams.get('page')) || 1;
   const [snackbarText, setSnackbarText] = useState('');
   const { cartItems, addToCart } = useShop();
 
@@ -56,6 +70,36 @@ function CatalogPage() {
     selectedCategory,
     sortType
   );
+  const { page, pageCount, items: pageProducts } = getPage(visibleProducts, pageParam, PAGE_SIZE);
+  const firstNumber = visibleProducts.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const lastNumber = (page - 1) * PAGE_SIZE + pageProducts.length;
+
+  function updateParam(name, value, defaultValue) {
+    setSearchParams(
+      (prevParams) => {
+        const nextParams = new URLSearchParams(prevParams);
+
+        if (value === defaultValue || value === '') {
+          nextParams.delete(name);
+        } else {
+          nextParams.set(name, value);
+        }
+
+        // при смене фильтра возвращаемся на первую страницу
+        if (name !== 'page') {
+          nextParams.delete('page');
+        }
+
+        return nextParams;
+      },
+      { replace: name === 'q' }
+    );
+  }
+
+  function handlePageChange(event, nextPage) {
+    updateParam('page', String(nextPage), '1');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
   function handleAddToCart(product) {
     addToCart(product);
@@ -75,6 +119,11 @@ function CatalogPage() {
           </Typography>
           <Typography>
             Найдено курсов: <strong>{visibleProducts.length}</strong>
+            {visibleProducts.length > PAGE_SIZE && (
+              <>
+                , показаны {firstNumber}-{lastNumber}
+              </>
+            )}
           </Typography>
           <Typography>
             Мест в записях: <strong>{getCartCount(cartItems)}</strong>
@@ -85,17 +134,12 @@ function CatalogPage() {
           searchQuery={searchQuery}
           selectedCategory={selectedCategory}
           sortType={sortType}
-          onSearchChange={setSearchQuery}
-          onCategoryChange={setSelectedCategory}
-          onSortChange={setSortType}
+          onSearchChange={(value) => updateParam('q', value, '')}
+          onCategoryChange={(value) => updateParam('category', value, 'all')}
+          onSortChange={(value) => updateParam('sort', value, 'default')}
         />
 
-        {isLoading && (
-          <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-            <CircularProgress size={28} />
-            <Typography>Загрузка курсов...</Typography>
-          </Stack>
-        )}
+        {isLoading && <ProductListSkeleton />}
 
         {!isLoading && error && (
           <Alert
@@ -112,8 +156,18 @@ function CatalogPage() {
 
         {!isLoading && !error && (
           <ProductList
-            products={visibleProducts}
+            products={pageProducts}
             onAddToCart={handleAddToCart}
+          />
+        )}
+
+        {!isLoading && !error && pageCount > 1 && (
+          <Pagination
+            count={pageCount}
+            page={page}
+            onChange={handlePageChange}
+            color="primary"
+            sx={{ alignSelf: 'center' }}
           />
         )}
       </Stack>
