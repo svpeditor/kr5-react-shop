@@ -10,7 +10,7 @@ export const PROMO_CODES = {
     type: 'fixed',
     value: 1000,
     minTotal: 20000,
-    title: 'скидка 1000 руб. при записи от 20 000 руб.'
+    title: 'скидка 1000 руб. при записи от 20 000 руб'
   }
 };
 

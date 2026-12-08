@@ -33,7 +33,15 @@ function Header() {
   return (
     <AppBar position="static" color="default" elevation={0} sx={{ borderBottom: 1, borderColor: 'divider' }}>
       <Toolbar sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', py: 1 }}>
-        <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Box
+          sx={{
+            flexGrow: 1,
+            flexBasis: { xs: 'calc(100% - 56px)', md: 'auto' },
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1
+          }}
+        >
           <SailingIcon color="primary" />
           <Box>
             <Typography variant="h6" component="h1" color="primary">
@@ -45,41 +53,47 @@ function Header() {
           </Box>
         </Box>
 
-        <Button component={NavLink} to="/" end variant={getButtonVariant('/')}>
-          Главная
-        </Button>
-        <Button component={NavLink} to="/catalog" variant={getButtonVariant('/catalog')}>
-          Курсы
-        </Button>
-        <Button component={NavLink} to="/order" variant={getButtonVariant('/order')}>
-          Заявка
-        </Button>
-        <Button
-          component={NavLink}
-          to="/favorites"
-          variant={getButtonVariant('/favorites')}
-          startIcon={
-            <Badge badgeContent={favoriteIds.length} color="secondary">
-              <FavoriteIcon />
-            </Badge>
-          }
+        <Box
+          component="nav"
+          aria-label="Основная навигация"
+          sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, order: 2 }}
         >
-          Избранное
-        </Button>
-        <Button
-          component={NavLink}
-          to="/cart"
-          variant={getButtonVariant('/cart')}
-          startIcon={
-            <Badge badgeContent={cartCount} color="secondary">
-              <ShoppingCartIcon />
-            </Badge>
-          }
-        >
-          Мои записи
-        </Button>
+          <Button component={NavLink} to="/" end variant={getButtonVariant('/')}>
+            Главная
+          </Button>
+          <Button component={NavLink} to="/catalog" variant={getButtonVariant('/catalog')}>
+            Курсы
+          </Button>
+          <Button component={NavLink} to="/order" variant={getButtonVariant('/order')}>
+            Заявка
+          </Button>
+          <Button
+            component={NavLink}
+            to="/favorites"
+            variant={getButtonVariant('/favorites')}
+            startIcon={
+              <Badge badgeContent={favoriteIds.length} color="secondary">
+                <FavoriteIcon />
+              </Badge>
+            }
+          >
+            Избранное
+          </Button>
+          <Button
+            component={NavLink}
+            to="/cart"
+            variant={getButtonVariant('/cart')}
+            startIcon={
+              <Badge badgeContent={cartCount} color="secondary">
+                <ShoppingCartIcon />
+              </Badge>
+            }
+          >
+            Мои записи
+          </Button>
+        </Box>
         <Tooltip title={themeLabel}>
-          <IconButton aria-label={themeLabel} onClick={toggleMode}>
+          <IconButton aria-label={themeLabel} onClick={toggleMode} sx={{ order: { xs: 1, md: 3 } }}>
             {mode === 'light' ? <DarkModeIcon /> : <LightModeIcon />}
           </IconButton>
         </Tooltip>

@@ -3,6 +3,7 @@ import { ShopContext } from '../hooks/useShop';
 
 const CART_STORAGE_KEY = 'kr5-react-shop-cart';
 const FAVORITES_STORAGE_KEY = 'kr5-react-shop-favorites';
+const PROMO_STORAGE_KEY = 'kr5-react-shop-promo';
 
 // читает массив из localStorage, если там мусор - возвращает пустой массив
 function readList(key) {
@@ -24,7 +25,7 @@ function readList(key) {
 export function ShopProvider({ children }) {
   const [cartItems, setCartItems] = useState(() => readList(CART_STORAGE_KEY));
   const [favoriteIds, setFavoriteIds] = useState(() => readList(FAVORITES_STORAGE_KEY));
-  const [promoCode, setPromoCode] = useState('');
+  const [promoCode, setPromoCode] = useState(() => localStorage.getItem(PROMO_STORAGE_KEY) || '');
 
   useEffect(() => {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
@@ -33,6 +34,10 @@ export function ShopProvider({ children }) {
   useEffect(() => {
     localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favoriteIds));
   }, [favoriteIds]);
+
+  useEffect(() => {
+    localStorage.setItem(PROMO_STORAGE_KEY, promoCode);
+  }, [promoCode]);
 
   function addToCart(product) {
     setCartItems((prevItems) => {
