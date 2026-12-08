@@ -1,33 +1,61 @@
-import { NavLink } from 'react-router-dom';
+import SailingIcon from '@mui/icons-material/Sailing';
+import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
+import {
+  AppBar,
+  Badge,
+  Box,
+  Button,
+  Toolbar,
+  Typography
+} from '@mui/material';
+import { NavLink, useLocation } from 'react-router-dom';
 
 function Header() {
-  const getLinkClassName = ({ isActive }) =>
-    isActive ? 'site-nav__link site-nav__link--active' : 'site-nav__link';
+  const { pathname } = useLocation();
+
+  function getButtonVariant(path) {
+    const isActive = path === '/' ? pathname === '/' : pathname.startsWith(path);
+    return isActive ? 'contained' : 'text';
+  }
 
   return (
-    <header className="site-header">
-      <div className="site-header__inner">
-        <div className="site-header__brand">
-          <h1>Парус</h1>
-          <p>Парусная школа и яхт-клуб на Клязьминском водохранилище.</p>
-        </div>
+    <AppBar position="static" color="default" elevation={0} sx={{ borderBottom: '1px solid #d0d5dd' }}>
+      <Toolbar sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', py: 1 }}>
+        <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
+          <SailingIcon color="primary" />
+          <Box>
+            <Typography variant="h6" component="h1" color="primary">
+              Парус
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Парусная школа на Клязьминском водохранилище
+            </Typography>
+          </Box>
+        </Box>
 
-        <nav className="site-nav" aria-label="Основная навигация">
-          <NavLink to="/" className={getLinkClassName} end>
-            Главная
-          </NavLink>
-          <NavLink to="/catalog" className={getLinkClassName}>
-            Курсы
-          </NavLink>
-          <NavLink to="/order" className={getLinkClassName}>
-            Заявка
-          </NavLink>
-          <NavLink to="/cart" className={getLinkClassName}>
-            Мои записи
-          </NavLink>
-        </nav>
-      </div>
-    </header>
+        <Button component={NavLink} to="/" end variant={getButtonVariant('/')}>
+          Главная
+        </Button>
+        <Button component={NavLink} to="/catalog" variant={getButtonVariant('/catalog')}>
+          Курсы
+        </Button>
+        <Button component={NavLink} to="/order" variant={getButtonVariant('/order')}>
+          Заявка
+        </Button>
+        <Button
+          component={NavLink}
+          to="/cart"
+          variant={getButtonVariant('/cart')}
+          startIcon={
+            <Badge badgeContent={0} color="secondary">
+              <ShoppingCartIcon />
+            </Badge>
+          }
+        >
+          Мои записи
+        </Button>
+      </Toolbar>
+    </AppBar>
   );
 }
 

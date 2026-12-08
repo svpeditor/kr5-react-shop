@@ -130,6 +130,29 @@ GET /api/products/:id
 - `getProducts()` - загрузка списка курсов.
 - `getProductById(productId)` - загрузка одного курса по id.
 
+## Практическая работа №24
+
+Тема: «React forms + Material UI: улучшение интерфейса, доступные формы, сообщения об ошибках и единый визуальный стиль приложения».
+
+Выполнено:
+
+- установлен Material UI (`@mui/material`, `@emotion/react`, `@emotion/styled`) и иконки `@mui/icons-material`;
+- создана тема `src/theme/muiTheme.js` (основной цвет синий, как на сайте «Парус»);
+- приложение обёрнуто в `ThemeProvider`, подключён `CssBaseline`;
+- обновлены шапка, карточки курсов, элементы управления каталогом;
+- форма заявки на `TextField`, ошибки через `error` и `helperText`;
+- сообщения через `Alert`;
+- загрузка через `CircularProgress`, ошибка через `Alert` с кнопкой повтора;
+- React Router и API-слой остались без изменений.
+
+Активная кнопка меню определяется через `useLocation`: у кнопки активного раздела вариант `contained`.
+
+## Использованные компоненты Material UI
+
+`AppBar`, `Toolbar`, `Box`, `Stack`, `Card`, `CardContent`, `CardActions`, `CardMedia`, `Typography`, `Button`, `Chip`, `TextField`, `FormControl`, `InputLabel`, `Select`, `MenuItem`, `Alert`, `CircularProgress`, `Paper`, `Badge`.
+
+Material UI отвечает только за внешний вид. Логика осталась в компонентах, API-слое, утилитах и состоянии.
+
 ## Структура проекта
 
 ```text
@@ -146,6 +169,8 @@ kr5-react-shop/
 │   │   ├── Header.jsx
 │   │   ├── ProductCard.jsx
 │   │   └── ProductList.jsx
+│   ├── theme/
+│   │   └── muiTheme.js
 │   ├── pages/
 │   │   ├── CartPage.jsx
 │   │   ├── CatalogPage.jsx

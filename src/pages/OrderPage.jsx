@@ -1,3 +1,4 @@
+import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import FormField from '../components/FormField';
 import { validateOrderForm } from '../utils/formValidation';
@@ -69,82 +70,81 @@ function OrderPage() {
     setIsSubmitted(false);
   }
 
+  function handleReset() {
+    setFormData(initialFormData);
+    setFormMessage('');
+    setIsSubmitted(false);
+    localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY);
+  }
+
   return (
     <main className="app-main">
-      <section className="order-page">
-        <div className="order-page__header">
-          <h2>Заявка на обучение</h2>
-          <p>
-            Заполните форму. Данные сохраняются как черновик в браузере.
-          </p>
-        </div>
+      <Paper variant="outlined" sx={{ p: { xs: 2, md: 4 }, maxWidth: 720 }}>
+        <Typography variant="h4" component="h2" gutterBottom>
+          Заявка на обучение
+        </Typography>
+        <Typography color="text.secondary" sx={{ mb: 3 }}>
+          Заполните форму. Данные сохраняются как черновик в браузере.
+        </Typography>
 
-        <form className="order-form" onSubmit={handleSubmit} noValidate>
-          <FormField
-            label="Имя"
-            name="name"
-            value={formData.name}
-            error={isSubmitted ? errors.name : ''}
-            onChange={handleFieldChange}
-            placeholder="Введите имя"
-          />
+        <Box component="form" onSubmit={handleSubmit} noValidate>
+          <Stack spacing={1}>
+            <FormField
+              label="Имя"
+              name="name"
+              value={formData.name}
+              error={isSubmitted ? errors.name : ''}
+              onChange={handleFieldChange}
+              placeholder="Введите имя"
+            />
 
-          <FormField
-            label="E-mail"
-            name="email"
-            type="email"
-            value={formData.email}
-            error={isSubmitted ? errors.email : ''}
-            onChange={handleFieldChange}
-            placeholder="example@mail.ru"
-          />
+            <FormField
+              label="E-mail"
+              name="email"
+              type="email"
+              value={formData.email}
+              error={isSubmitted ? errors.email : ''}
+              onChange={handleFieldChange}
+              placeholder="example@mail.ru"
+            />
 
-          <FormField
-            label="Телефон"
-            name="phone"
-            type="tel"
-            value={formData.phone}
-            error={isSubmitted ? errors.phone : ''}
-            onChange={handleFieldChange}
-            placeholder="+7 999 000-00-00"
-          />
+            <FormField
+              label="Телефон"
+              name="phone"
+              type="tel"
+              value={formData.phone}
+              error={isSubmitted ? errors.phone : ''}
+              onChange={handleFieldChange}
+              placeholder="+7 999 000-00-00"
+            />
 
-          <FormField
-            label="Комментарий"
-            name="comment"
-            value={formData.comment}
-            error={isSubmitted ? errors.comment : ''}
-            onChange={handleFieldChange}
-            placeholder="Например, удобные дни для занятий"
-            as="textarea"
-          />
+            <FormField
+              label="Комментарий"
+              name="comment"
+              value={formData.comment}
+              error={isSubmitted ? errors.comment : ''}
+              onChange={handleFieldChange}
+              placeholder="Например, удобные дни для занятий"
+              as="textarea"
+            />
 
-          <div className="order-form__actions">
-            <button className="order-form__submit" type="submit">
-              Отправить заявку
-            </button>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+              <Button type="submit" variant="contained">
+                Отправить заявку
+              </Button>
+              <Button type="button" variant="outlined" onClick={handleReset}>
+                Очистить черновик
+              </Button>
+            </Stack>
 
-            <button
-              className="order-form__reset"
-              type="button"
-              onClick={() => {
-                setFormData(initialFormData);
-                setFormMessage('');
-                setIsSubmitted(false);
-                localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY);
-              }}
-            >
-              Очистить черновик
-            </button>
-          </div>
-
-          {formMessage && (
-            <p className="form-message" aria-live="polite">
-              {formMessage}
-            </p>
-          )}
-        </form>
-      </section>
+            {formMessage && (
+              <Alert severity={isSubmitted ? 'error' : 'success'} aria-live="polite" sx={{ mt: 2 }}>
+                {formMessage}
+              </Alert>
+            )}
+          </Stack>
+        </Box>
+      </Paper>
     </main>
   );
 }
