@@ -8,7 +8,7 @@ function OrderSummary({ items, total, discount }) {
       <Alert
         severity="info"
         action={
-          <Button component={Link} to="/catalog" color="inherit" size="small">
+          <Button component={Link} to="/catalog" color="inherit" size="small" sx={{ whiteSpace: 'nowrap' }}>
             К курсам
           </Button>
         }
