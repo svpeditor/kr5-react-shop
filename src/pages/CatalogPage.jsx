@@ -1,11 +1,11 @@
-import { Alert, Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, CircularProgress, Snackbar, Stack, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { getProducts } from '../api/productsApi';
 import CatalogControls from '../components/CatalogControls';
 import ProductList from '../components/ProductList';
+import { useShop } from '../hooks/useShop';
+import { getCartCount } from '../utils/cartUtils';
 import { getPreparedProducts } from '../utils/productUtils';
-
-const ADDED_COUNT_STORAGE_KEY = 'kr5-react-shop-added-count';
 
 function CatalogPage() {
   const [products, setProducts] = useState([]);
@@ -16,19 +16,8 @@ function CatalogPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [sortType, setSortType] = useState('default');
-  const [addedCount, setAddedCount] = useState(() => {
-    const savedCount = localStorage.getItem(ADDED_COUNT_STORAGE_KEY);
-
-    if (!savedCount) {
-      return 0;
-    }
-
-    return Number(savedCount) || 0;
-  });
-
-  useEffect(() => {
-    localStorage.setItem(ADDED_COUNT_STORAGE_KEY, String(addedCount));
-  }, [addedCount]);
+  const [snackbarText, setSnackbarText] = useState('');
+  const { cartItems, addToCart } = useShop();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -69,8 +58,8 @@ function CatalogPage() {
   );
 
   function handleAddToCart(product) {
-    console.log(`Курс добавлен: ${product.title}`);
-    setAddedCount((prevCount) => prevCount + 1);
+    addToCart(product);
+    setSnackbarText(`Курс «${product.title}» добавлен в «Мои записи»`);
   }
 
   function handleRetry() {
@@ -88,7 +77,7 @@ function CatalogPage() {
             Найдено курсов: <strong>{visibleProducts.length}</strong>
           </Typography>
           <Typography>
-            Добавлено курсов: <strong>{addedCount}</strong>
+            Мест в записях: <strong>{getCartCount(cartItems)}</strong>
           </Typography>
         </Box>
 
@@ -128,6 +117,14 @@ function CatalogPage() {
           />
         )}
       </Stack>
+
+      <Snackbar
+        open={Boolean(snackbarText)}
+        autoHideDuration={2500}
+        onClose={() => setSnackbarText('')}
+        message={snackbarText}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      />
     </main>
   );
 }

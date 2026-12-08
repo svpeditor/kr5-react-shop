@@ -5,6 +5,7 @@ import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import './index.css';
 import App from './App.jsx';
+import { ShopProvider } from './context/ShopProvider';
 import { muiTheme } from './theme/muiTheme';
 
 createRoot(document.getElementById('root')).render(
@@ -12,7 +13,9 @@ createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <ThemeProvider theme={muiTheme}>
         <CssBaseline />
-        <App />
+        <ShopProvider>
+          <App />
+        </ShopProvider>
       </ThemeProvider>
     </BrowserRouter>
   </StrictMode>
