@@ -6,6 +6,18 @@
 
 Предметная область: парусная школа и яхт-клуб «Парус» (каталог курсов и занятий), как в КР3 и КР4.
 
+Сайт на GitHub Pages: https://svpeditor.github.io/kr5-react-shop/
+
+## Запуск
+
+```bash
+npm install
+npm run dev       # локальный сервер разработки, http://localhost:5173/
+npm run build     # сборка в папку dist
+npm run preview   # просмотр сборки, http://localhost:4173/kr5-react-shop/
+npm run deploy    # сборка и публикация на GitHub Pages (ветка gh-pages)
+```
+
 ## Практическая работа №19
 
 Выполнено:
@@ -100,7 +112,10 @@
 | `/catalog/:productId` | `ProductPage` | подробная страница курса |
 | `/order` | `OrderPage` | форма заявки |
 | `/cart` | `CartPage` | корзина (мои записи) |
+| `/favorites` | `FavoritesPage` | избранные курсы (доработка) |
 | `*` | `NotFoundPage` | страница 404 |
+
+Каталог понимает параметры адреса (доработка): `/catalog?q=лазер&category=beginner&sort=price-asc&page=2`.
 
 Для переходов внутри приложения используются `Link` и `NavLink`, а не тег `a`, поэтому страница не перезагружается.
 
@@ -151,7 +166,42 @@ GET /api/products/:id
 
 `AppBar`, `Toolbar`, `Box`, `Stack`, `Card`, `CardContent`, `CardActions`, `CardMedia`, `Typography`, `Button`, `Chip`, `TextField`, `FormControl`, `InputLabel`, `Select`, `MenuItem`, `Alert`, `CircularProgress`, `Paper`, `Badge`.
 
+В доработках добавлены: `IconButton`, `Tooltip`, `Snackbar`, `Pagination`, `Skeleton`, `CardActionArea`, `Checkbox`, `FormControlLabel`, `FormHelperText`, `List`, `ListItem`, `ListItemText`, `Divider`.
+
 Material UI отвечает только за внешний вид. Логика осталась в компонентах, API-слое, утилитах и состоянии.
+
+## Самостоятельные доработки
+
+Каждая доработка сделана в отдельной ветке и влита через Pull Request (PR #7 - #12).
+
+| № | Доработка | Где в коде | Как проверить |
+|---|---|---|---|
+| 1 | Полноценная корзина «Мои записи»: добавление курса, количество мест (1-10), удаление, очистка | `context/ShopProvider.jsx`, `pages/CartPage.jsx` | нажать «Записаться» у курса, открыть `/cart`, менять количество кнопками `+` и `-` |
+| 2 | Сумма заказа и промокоды `PARUS10` (минус 10%) и `VETER1000` (минус 1000 руб. от 20 000 руб.) | `utils/cartUtils.js` | на `/cart` ввести промокод и нажать «Применить» |
+| 3 | Счётчики в шапке и уведомление `Snackbar` после добавления курса | `components/Header.jsx`, `pages/CatalogPage.jsx` | добавить курс в каталоге |
+| 4 | Избранное: сердечко на карточке и странице курса, страница `/favorites` | `components/FavoriteButton.jsx`, `pages/FavoritesPage.jsx` | нажать на сердечко, открыть «Избранное» |
+| 5 | Корзина, избранное, промокод, тема и заявки сохраняются в `localStorage` | `ShopProvider.jsx`, `ThemeModeProvider.jsx`, `OrderPage.jsx` | перезагрузить страницу |
+| 6 | Фильтры каталога в адресе (`useSearchParams`), пагинация по 6 курсов, сортировка по рейтингу | `pages/CatalogPage.jsx`, `utils/productUtils.js` | выбрать категорию, перейти на 2 страницу, перезагрузить |
+| 7 | Направления на главной открывают каталог с нужной категорией | `pages/HomePage.jsx` | нажать на карточку «Детям» |
+| 8 | Заглушки карточек (`Skeleton`) во время загрузки | `components/ProductListSkeleton.jsx` | включить в DevTools медленную сеть и открыть каталог |
+| 9 | Заявка: курсы из корзины со скидкой, согласие на обработку данных, имитация отправки с индикатором, номер заявки, история «Мои заявки» | `pages/OrderPage.jsx`, `api/ordersApi.js`, `components/OrderSummary.jsx`, `components/OrdersHistory.jsx` | добавить курс, заполнить форму, отправить |
+| 10 | Тёмная тема с переключателем в шапке, по умолчанию берётся тема системы | `context/ThemeModeProvider.jsx`, `theme/muiTheme.js` | нажать на луну в шапке |
+| 11 | Публикация на GitHub Pages: `base` в Vite, `basename` у роутера, `404.html` для прямых ссылок | `vite.config.js`, `main.jsx`, `api/productsApi.js` | открыть сайт и сразу адрес `/kr5-react-shop/catalog/3` |
+
+Общие данные (корзина, избранное, промокод) хранятся в контексте `ShopContext`. Компоненты получают их через хук `useShop`, поэтому не нужно передавать корзину через props по всему дереву.
+
+Черновик заявки теперь читается через ленивую инициализацию `useState(readDraft)`. В варианте с двумя `useEffect` из практики 21 в режиме `StrictMode` черновик мог перезаписаться пустой формой.
+
+### Ключи localStorage
+
+| Ключ | Что хранит |
+|---|---|
+| `kr5-react-shop-cart` | курсы в «Мои записи» и количество мест |
+| `kr5-react-shop-favorites` | id избранных курсов |
+| `kr5-react-shop-promo` | применённый промокод |
+| `kr5-react-shop-order-draft` | черновик формы заявки |
+| `kr5-react-shop-orders` | отправленные заявки |
+| `kr5-react-shop-theme` | светлая или тёмная тема |
 
 ## Структура проекта
 
@@ -159,32 +209,48 @@ Material UI отвечает только за внешний вид. Логик
 kr5-react-shop/
 ├── public/
 │   ├── images/
+│   ├── favicon.svg
 │   └── products.json
 ├── src/
 │   ├── api/
+│   │   ├── ordersApi.js
 │   │   └── productsApi.js
 │   ├── components/
 │   │   ├── CatalogControls.jsx
+│   │   ├── FavoriteButton.jsx
 │   │   ├── FormField.jsx
 │   │   ├── Header.jsx
+│   │   ├── OrderSummary.jsx
+│   │   ├── OrdersHistory.jsx
 │   │   ├── ProductCard.jsx
-│   │   └── ProductList.jsx
-│   ├── theme/
-│   │   └── muiTheme.js
+│   │   ├── ProductList.jsx
+│   │   └── ProductListSkeleton.jsx
+│   ├── context/
+│   │   ├── ShopProvider.jsx
+│   │   └── ThemeModeProvider.jsx
+│   ├── hooks/
+│   │   ├── useShop.js
+│   │   └── useThemeMode.js
 │   ├── pages/
 │   │   ├── CartPage.jsx
 │   │   ├── CatalogPage.jsx
+│   │   ├── FavoritesPage.jsx
 │   │   ├── HomePage.jsx
 │   │   ├── NotFoundPage.jsx
 │   │   ├── OrderPage.jsx
 │   │   └── ProductPage.jsx
+│   ├── theme/
+│   │   └── muiTheme.js
 │   ├── utils/
+│   │   ├── cartUtils.js
 │   │   ├── formValidation.js
 │   │   └── productUtils.js
 │   ├── App.jsx
 │   ├── App.css
 │   ├── index.css
 │   └── main.jsx
+├── index.html
+├── vite.config.js
 ├── README.md
 └── package.json
 ```
@@ -194,4 +260,4 @@ kr5-react-shop/
 Проект является SPA-версией сайта «Парус», который раньше делался на HTML/CSS (КР3) и JavaScript (КР4).
 Курсы в коде называются products (товары), как в методических указаниях.
 
-На следующих этапах будут добавлены состояние, поиск, фильтрация, сортировка, формы, маршрутизация и API-слой.
+Данные о курсах пока лежат в `public/products.json`. Чтобы подключить настоящий backend, достаточно поменять адрес в `src/api/productsApi.js` и функцию `sendOrder` в `src/api/ordersApi.js`, компоненты менять не нужно.
